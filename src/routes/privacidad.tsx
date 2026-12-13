@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import Markdown from "react-markdown";
 import { Page } from "@/components/site";
 import texto from "@/content/privacidad.md?raw";
+import { fetchPage, useVunoraEditScope } from "../lib/vunora";
 
 export const Route = createFileRoute("/privacidad")({
   head: () => ({
@@ -24,6 +25,8 @@ export const Route = createFileRoute("/privacidad")({
 });
 
 function Privacidad() {
+  const { data: cmsPage } = fetchPage("privacidad");
+  useVunoraEditScope(cmsPage, "src/routes/privacidad.tsx");
   return (
     <Page>
       <article className="mx-auto max-w-2xl px-5 py-16">

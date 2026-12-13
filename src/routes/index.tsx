@@ -18,6 +18,7 @@ import totalesD from "@/assets/compu-4-totales-oscuro.webp.asset.json";
 const totales = { light: totalesL.url, dark: totalesD.url };
 import saldarL from "@/assets/celu-3-saldar-claro.webp.asset.json";
 import saldarD from "@/assets/celu-3-saldar-oscuro.webp.asset.json";
+import { fetchPage, useFields, useVunoraEditScope } from "../lib/vunora";
 const saldar = { light: saldarL.url, dark: saldarD.url };
 
 export const Route = createFileRoute("/")({
@@ -56,49 +57,52 @@ function Feature({ n, title, children, image, reverse }: { n: string; title: str
 }
 
 function Index() {
+  const { data: cmsPage } = fetchPage("index");
+  const f = useFields(cmsPage);
+  useVunoraEditScope(cmsPage, "src/routes/index.tsx");
   return (
     <Page>
       <section className="relative overflow-hidden">
         <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-peach" aria-hidden />
         <div className="relative mx-auto flex max-w-6xl flex-col gap-12 px-5 py-16 md:flex-row md:items-center md:py-24">
           <div className="md:w-1/2">
-            <p className="font-display font-bold text-accent">Cuentas claras. Amistades intactas.</p>
+            <p className="font-display font-bold text-accent">{f.para_1 ?? 'Cuentas claras. Amistades intactas.'}</p>
             <h1 className="mt-3 font-display text-5xl font-extrabold leading-[1.05] text-primary sm:text-6xl">
-              Dividí gastos con tu grupo
+              {f.heading_1 ?? 'Dividí gastos con tu grupo'}
             </h1>
             <p className="mt-5 max-w-md text-lg text-muted-foreground">
-              Cargá lo que gastó cada uno, mirá quién le debe a quién y saldá con un alias. En el celu o en la compu.
+              {f.para_2 ?? 'Cargá lo que gastó cada uno, mirá quién le debe a quién y saldá con un alias. En el celu o en la compu.'}
             </p>
             <EntrarButton className="mt-8 px-8 py-3.5 text-lg" />
           </div>
           <div className="md:w-3/5">
             <div className="md:hidden">
-              <PhoneFrame src={grupo} alt="Pantalla de un grupo en Kachingga" />
+              <PhoneFrame src={grupo} alt={f.phoneframe_alt_1 ?? 'Pantalla de un grupo en Kachingga'} />
             </div>
             <div className="hidden md:block">
-              <BrowserFrame src={grupoCompu} alt="Pantalla de un grupo en Kachingga" />
+              <BrowserFrame src={grupoCompu} alt={f.browserframe_alt_1 ?? 'Pantalla de un grupo en Kachingga'} />
             </div>
           </div>
         </div>
       </section>
 
-      <Feature n="01" title="Cargá los gastos" reverse image={<PhoneFrame src={gasto} alt="Cargar un gasto" />}>
-        <p>Anotá quién pagó y en qué moneda: pesos, dólares y otras, con el dólar blue o el oficial.</p>
-        <p>La categoría se sugiere sola.</p>
+      <Feature n={f.feature_n_1 ?? '01'} title={f.feature_title_1 ?? 'Cargá los gastos'} reverse image={<PhoneFrame src={gasto} alt={f.phoneframe_alt_2 ?? 'Cargar un gasto'} />}>
+        <p>{f.para_3 ?? 'Anotá quién pagó y en qué moneda: pesos, dólares y otras, con el dólar blue o el oficial.'}</p>
+        <p>{f.para_4 ?? 'La categoría se sugiere sola.'}</p>
       </Feature>
-      <Feature n="02" title="Dividí como quieras" image={<PhoneFrame src={dividir} alt="Dividir un gasto" />}>
-        <p>En partes iguales, por monto o por porcentaje.</p>
+      <Feature n={f.feature_n_2 ?? '02'} title={f.feature_title_2 ?? 'Dividí como quieras'} image={<PhoneFrame src={dividir} alt={f.phoneframe_alt_3 ?? 'Dividir un gasto'} />}>
+        <p>{f.para_5 ?? 'En partes iguales, por monto o por porcentaje.'}</p>
       </Feature>
-      <Feature n="03" title="Mirá los saldos" reverse image={<PhoneFrame src={grupo} alt="Saldos del grupo" />}>
-        <p>Quién le debe a quién, separado por moneda.</p>
-        <p>Y la menor cantidad de transferencias para quedar a mano.</p>
+      <Feature n={f.feature_n_3 ?? '03'} title={f.feature_title_3 ?? 'Mirá los saldos'} reverse image={<PhoneFrame src={grupo} alt={f.phoneframe_alt_4 ?? 'Saldos del grupo'} />}>
+        <p>{f.para_6 ?? 'Quién le debe a quién, separado por moneda.'}</p>
+        <p>{f.para_7 ?? 'Y la menor cantidad de transferencias para quedar a mano.'}</p>
       </Feature>
-      <Feature n="04" title="Saldá con el alias" image={<PhoneFrame src={saldar} alt="Saldar una deuda" />}>
-        <p>Copiás el alias y el monto, transferís desde tu banco o Mercado Pago y lo marcás como pagado.</p>
-        <p>Sin comisiones: la plata no pasa por la app.</p>
+      <Feature n={f.feature_n_4 ?? '04'} title={f.feature_title_4 ?? 'Saldá con el alias'} image={<PhoneFrame src={saldar} alt={f.phoneframe_alt_5 ?? 'Saldar una deuda'} />}>
+        <p>{f.para_8 ?? 'Copiás el alias y el monto, transferís desde tu banco o Mercado Pago y lo marcás como pagado.'}</p>
+        <p>{f.para_9 ?? 'Sin comisiones: la plata no pasa por la app.'}</p>
       </Feature>
-      <Feature n="05" title="Totales y export" reverse image={<BrowserFrame src={totales} alt="Totales por categoría y por mes" />}>
-        <p>Cuánto gastaron por categoría o por mes, y exportá todo a CSV o JSON.</p>
+      <Feature n={f.feature_n_5 ?? '05'} title={f.feature_title_5 ?? 'Totales y export'} reverse image={<BrowserFrame src={totales} alt={f.browserframe_alt_2 ?? 'Totales por categoría y por mes'} />}>
+        <p>{f.para_10 ?? 'Cuánto gastaron por categoría o por mes, y exportá todo a CSV o JSON.'}</p>
       </Feature>
     </Page>
   );
