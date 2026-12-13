@@ -449,6 +449,7 @@ type FieldProxy = {
   // This site's field names, so a read such as `f.heading_1` type-checks where the
   // site's tsconfig sets noPropertyAccessFromIndexSignature.
   app_kachingga_com_1?: string
+  body_1?: string
   browserframe_alt_1?: string
   browserframe_alt_2?: string
   button_label_1?: string
