@@ -66,7 +66,7 @@ function Index() {
         <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-peach" aria-hidden />
         <div className="relative mx-auto flex max-w-6xl flex-col gap-12 px-5 py-16 md:flex-row md:items-center md:py-24">
           <div className="md:w-1/2">
-            <p className="font-display font-bold text-accent">{f.para_1 ?? 'Cuentas claras test. Amistades intactas.'}</p>
+            <p className="font-display font-bold text-accent">{f.para_1 ?? 'Cuentas claras. Amistades intactas.'}</p>
             <h1 className="mt-3 font-display text-5xl font-extrabold leading-[1.05] text-primary sm:text-6xl">
               {f.heading_1 ?? 'Dividí gastos con tu grupo'}
             </h1>
