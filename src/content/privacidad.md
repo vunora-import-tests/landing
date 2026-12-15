@@ -1,6 +1,6 @@
 # Política de privacidad
 
-*Última actualización: 24 de noviembre de 2026*
+*Última actualización: 25 de noviembre de 2026*
 
 Kachingga es una app para dividir gastos en grupo, hecha por un grupo de amigos (no es una empresa). Acá contamos qué datos guarda, para qué, quién los ve y cómo borrarlos. Describe lo que la app hace hoy, y su código es público: cualquiera puede revisarlo en [github.com/kachingga/kachingga](https://github.com/kachingga/kachingga).
 
