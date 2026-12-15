@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import Markdown from "react-markdown";
 import { Page } from "@/components/site";
 import texto from "@/content/terminos.md?raw";
-import { fetchPage, useVunoraEditScope } from "../lib/vunora";
+import { fetchPage, useFields, useVunoraEditScope } from "../lib/vunora";
 
 export const Route = createFileRoute("/terminos")({
   head: () => ({
@@ -26,12 +26,13 @@ export const Route = createFileRoute("/terminos")({
 
 function Terminos() {
   const { data: cmsPage } = fetchPage("terminos");
+  const f = useFields(cmsPage);
   useVunoraEditScope(cmsPage, "src/routes/terminos.tsx");
   return (
     <Page>
       <article className="mx-auto max-w-2xl px-5 py-16">
         <div className="legal">
-          <Markdown>{texto}</Markdown>
+          <Markdown>{f.body_1 ?? texto}</Markdown>
         </div>
       </article>
     </Page>
