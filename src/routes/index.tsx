@@ -68,7 +68,7 @@ function Index() {
           <div className="md:w-1/2">
             <p className="font-display font-bold text-accent">{f.para_1 ?? 'Cuentas claras. Amistades intactas.'}</p>
             <h1 className="mt-3 font-display text-5xl font-extrabold leading-[1.05] text-primary sm:text-6xl">
-              {f.heading_1 ?? 'Dividí gastos con tu grupo P1TEST'}
+              {f.heading_1 ?? 'Dividí gastos con tu grupo'}
             </h1>
             <p className="mt-5 max-w-md text-lg text-muted-foreground">
               {f.para_2 ?? 'Cargá lo que gastó cada uno, mirá quién le debe a quién y saldá con un alias. En el celu o en la compu.'}
