@@ -90,7 +90,7 @@ function Index() {
         <p>{f.para_3 ?? 'Anotá quién pagó y en qué moneda: pesos, dólares y otras, con el dólar blue o el oficial.'}</p>
         <p>{f.para_4 ?? 'La categoría se sugiere sola.'}</p>
       </Feature>
-      <Feature n={f.feature_n_2 ?? '02'} title={f.feature_title_2 ?? 'Dividí como quieras (Walk two repo)'} image={<PhoneFrame src={dividir} alt={f.phoneframe_alt_3 ?? 'Dividir un gasto'} />}>
+      <Feature n={f.feature_n_2 ?? '02'} title={f.feature_title_2 ?? 'Dividí como quieras'} image={<PhoneFrame src={dividir} alt={f.phoneframe_alt_3 ?? 'Dividir un gasto'} />}>
         <p>{f.para_5 ?? 'En partes iguales, por monto o por porcentaje.'}</p>
       </Feature>
       <Feature n={f.feature_n_3 ?? '03'} title={f.feature_title_3 ?? 'Mirá los saldos'} reverse image={<PhoneFrame src={grupo} alt={f.phoneframe_alt_4 ?? 'Saldos del grupo'} />}>
