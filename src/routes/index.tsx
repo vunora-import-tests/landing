@@ -86,7 +86,7 @@ function Index() {
         </div>
       </section>
 
-      <Feature n={f.feature_n_1 ?? '01'} title={f.feature_title_1 ?? 'Cargá los gastos (Walk two)'} reverse image={<PhoneFrame src={gasto} alt={f.phoneframe_alt_2 ?? 'Cargar un gasto'} />}>
+      <Feature n={f.feature_n_1 ?? '01'} title={f.feature_title_1 ?? 'Cargá los gastos'} reverse image={<PhoneFrame src={gasto} alt={f.phoneframe_alt_2 ?? 'Cargar un gasto'} />}>
         <p>{f.para_3 ?? 'Anotá quién pagó y en qué moneda: pesos, dólares y otras, con el dólar blue o el oficial.'}</p>
         <p>{f.para_4 ?? 'La categoría se sugiere sola.'}</p>
       </Feature>
