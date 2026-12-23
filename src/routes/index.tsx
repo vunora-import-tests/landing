@@ -25,7 +25,7 @@ export const Route = createFileRoute("/")({
   loader: () => loadPage("index", { blocks: ["aa4b3fe137324849"] }),
   head: () => ({
     meta: [
-      { title: "Kachingga" },
+      { title: "Kachingga (walk three)" },
       { name: "description", content: "Dividí gastos con tu grupo" },
       { property: "og:title", content: "Kachingga" },
       { property: "og:description", content: "Dividí gastos con tu grupo" },
