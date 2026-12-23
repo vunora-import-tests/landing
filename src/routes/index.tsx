@@ -93,7 +93,7 @@ function Index() {
       <Feature n={f.feature_n_2 ?? '02'} title={f.feature_title_2 ?? 'Dividí como quieras'} image={<PhoneFrame src={dividir} alt={f.phoneframe_alt_3 ?? 'Dividir un gasto'} />}>
         <p>{f.para_5 ?? 'En partes iguales, por monto o por porcentaje.'}</p>
       </Feature>
-      <Feature n={f.feature_n_3 ?? '03'} title={f.feature_title_3 ?? 'Mirá los saldos'} reverse image={<PhoneFrame src={grupo} alt={f.phoneframe_alt_4 ?? 'Saldos del grupo'} />}>
+      <Feature n={f.feature_n_3 ?? '03'} title={f.feature_title_3 ?? 'Mirá los saldos (Walk two repo)'} reverse image={<PhoneFrame src={grupo} alt={f.phoneframe_alt_4 ?? 'Saldos del grupo'} />}>
         <p>{f.para_6 ?? 'Quién le debe a quién, separado por moneda.'}</p>
         <p>{f.para_7 ?? 'Y la menor cantidad de transferencias para quedar a mano.'}</p>
       </Feature>
