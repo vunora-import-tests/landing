@@ -2,9 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import Markdown from "react-markdown";
 import { Page } from "@/components/site";
 import texto from "@/content/terminos.md?raw";
-import { fetchPage, useFields, useVunoraEditScope } from "../lib/vunora";
+import { fetchPage, useFields, useVunoraEditScope, loadPage } from "../lib/vunora";
 
 export const Route = createFileRoute("/terminos")({
+  loader: () => loadPage("terminos", { blocks: ["aa4b3fe137324849"] }),
   head: () => ({
     meta: [
       { title: "Términos · Kachingga" },
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/terminos")({
 });
 
 function Terminos() {
-  const { data: cmsPage } = fetchPage("terminos");
+  const { data: cmsPage } = fetchPage("terminos", { loaded: Route.useLoaderData() });
   const f = useFields(cmsPage);
   useVunoraEditScope(cmsPage, "src/routes/terminos.tsx");
   return (

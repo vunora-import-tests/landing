@@ -456,6 +456,26 @@ function __vunoraPostDraftFieldsApplied(messageId: string, painted: number, offe
   __vunoraPost(out, __VUNORA_DRAFT_FIELDS_APPLIED_TYPE, fields)
 }
 
+function __vunoraSetWords(el: any, value: string, tag?: string) {
+  var shown = el.textContent || ''
+  if (shown === value) return
+  if (value && shown.trim() === value) return
+  var texts = 0
+  var words: any[] = []
+  var empty: any[] = []
+  for (var i = 0; i < el.childNodes.length; i++) {
+    var node = el.childNodes[i]
+    if (node.nodeType !== 3) continue
+    texts++
+    if ((node.nodeValue || '').trim()) words.push(node)
+    else if (!node.nodeValue) empty.push(node)
+  }
+  var target = words.length === 1 ? words[0] : words.length === 0 && empty.length === 1 ? empty[0] : null
+  if (words.length > 1 && tag) target = __vunoraFieldTextNode(el, tag)
+  if (target && texts > 1 && !el.childElementCount) target.nodeValue = value
+  else el.textContent = value
+}
+
 function __vunoraPaintFieldValue(collection: string, docId: string, fieldName: string, value: string) {
   if (typeof document === 'undefined') return 0
   if (collection === 'posts' && fieldName === __VUNORA_POST_BODY_FIELD) return __vunoraPaintPostBody(docId, value, false)
@@ -490,7 +510,7 @@ function __vunoraPaintFieldValue(collection: string, docId: string, fieldName: s
     if (!pel || pel.getAttribute('data-vunora-editing') === '1') continue
     if (!__vunoraInBody(pel)) continue
     if (__vunoraPaintsWhole(pel, tag)) {
-      if (pel.textContent !== value) pel.textContent = value
+      __vunoraSetWords(pel, value, tag)
       painted++
       continue
     }
@@ -2339,7 +2359,7 @@ function __vunoraCanvasFlipText(el: any, anchor: string, value: string, unlock: 
     try { running.cancel() } catch (e) { /* noop */ }
   }
   var land = function () {
-    el.textContent = value
+    __vunoraSetWords(el, value)
     if (unlock) el.removeAttribute('data-vunora-compare-locked')
   }
   if (el.textContent === value) {
@@ -3283,7 +3303,7 @@ function initVunoraClickToEdit() {
           delete __vunoraCanvasFlips[data.anchor]
           try { inFlight.cancel() } catch (e) { /* noop */ }
         }
-        if (previewTextEl.textContent !== data.value) previewTextEl.textContent = data.value
+        __vunoraSetWords(previewTextEl, data.value)
         return
       }
       __vunoraCanvasFlipText(previewTextEl, data.anchor, data.value, previewSide === 'after')

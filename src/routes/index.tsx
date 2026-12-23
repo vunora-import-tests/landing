@@ -18,10 +18,11 @@ import totalesD from "@/assets/compu-4-totales-oscuro.webp.asset.json";
 const totales = { light: totalesL.url, dark: totalesD.url };
 import saldarL from "@/assets/celu-3-saldar-claro.webp.asset.json";
 import saldarD from "@/assets/celu-3-saldar-oscuro.webp.asset.json";
-import { fetchPage, useFields, useVunoraEditScope } from "../lib/vunora";
+import { fetchPage, useFields, useVunoraEditScope, loadPage } from "../lib/vunora";
 const saldar = { light: saldarL.url, dark: saldarD.url };
 
 export const Route = createFileRoute("/")({
+  loader: () => loadPage("index", { blocks: ["aa4b3fe137324849"] }),
   head: () => ({
     meta: [
       { title: "Kachingga" },
@@ -57,7 +58,7 @@ function Feature({ n, title, children, image, reverse }: { n: string; title: str
 }
 
 function Index() {
-  const { data: cmsPage } = fetchPage("index");
+  const { data: cmsPage } = fetchPage("index", { loaded: Route.useLoaderData() });
   const f = useFields(cmsPage);
   useVunoraEditScope(cmsPage, "src/routes/index.tsx");
   return (
