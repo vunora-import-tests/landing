@@ -2,9 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import Markdown from "react-markdown";
 import { Page } from "@/components/site";
 import texto from "@/content/seguridad.md?raw";
-import { fetchPage, useFields, useVunoraEditScope } from "../lib/vunora";
+import { fetchPage, useFields, useVunoraEditScope, loadPage } from "../lib/vunora";
 
 export const Route = createFileRoute("/seguridad")({
+  loader: () => loadPage("seguridad", { blocks: ["aa4b3fe137324849"] }),
   head: () => ({
     meta: [
       { title: "Seguridad · Kachingga" },
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/seguridad")({
 });
 
 function Seguridad() {
-  const { data: cmsPage } = fetchPage("seguridad");
+  const { data: cmsPage } = fetchPage("seguridad", { loaded: Route.useLoaderData() });
   const f = useFields(cmsPage);
   useVunoraEditScope(cmsPage, "src/routes/seguridad.tsx");
   return (

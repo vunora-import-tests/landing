@@ -2,9 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import Markdown from "react-markdown";
 import { Page } from "@/components/site";
 import texto from "@/content/privacidad.md?raw";
-import { fetchPage, useFields, useVunoraEditScope } from "../lib/vunora";
+import { fetchPage, useFields, useVunoraEditScope, loadPage } from "../lib/vunora";
 
 export const Route = createFileRoute("/privacidad")({
+  loader: () => loadPage("privacidad", { blocks: ["aa4b3fe137324849"] }),
   head: () => ({
     meta: [
       { title: "Privacidad · Kachingga" },
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/privacidad")({
 });
 
 function Privacidad() {
-  const { data: cmsPage } = fetchPage("privacidad");
+  const { data: cmsPage } = fetchPage("privacidad", { loaded: Route.useLoaderData() });
   const f = useFields(cmsPage);
   useVunoraEditScope(cmsPage, "src/routes/privacidad.tsx");
   return (
