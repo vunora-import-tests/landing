@@ -97,7 +97,7 @@ function Index() {
         <p>{f.para_6 ?? 'Quién le debe a quién, separado por moneda.'}</p>
         <p>{f.para_7 ?? 'Y la menor cantidad de transferencias para quedar a mano.'}</p>
       </Feature>
-      <Feature n={f.feature_n_4 ?? '04'} title={f.feature_title_4 ?? 'Saldá con el alias (Walk two repo)'} image={<PhoneFrame src={saldar} alt={f.phoneframe_alt_5 ?? 'Saldar una deuda'} />}>
+      <Feature n={f.feature_n_4 ?? '04'} title={f.feature_title_4 ?? 'Saldá con el alias'} image={<PhoneFrame src={saldar} alt={f.phoneframe_alt_5 ?? 'Saldar una deuda'} />}>
         <p>{f.para_8 ?? 'Copiás el alias y el monto, transferís desde tu banco o Mercado Pago y lo marcás como pagado.'}</p>
         <p>{f.para_9 ?? 'Sin comisiones: la plata no pasa por la app.'}</p>
       </Feature>
