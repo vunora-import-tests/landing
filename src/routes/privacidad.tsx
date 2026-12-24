@@ -9,7 +9,7 @@ export const Route = createFileRoute("/privacidad")({
   head: () => ({
     meta: [
       { title: "Privacidad · Kachingga" },
-      { name: "description", content: "Política de privacidad de Kachingga, la app para dividir gastos" },
+      { name: "description", content: "Política de privacidad de Kachingga" },
       { property: "og:title", content: "Privacidad · Kachingga" },
       { property: "og:description", content: "Política de privacidad de Kachingga" },
       { property: "og:type", content: "article" },
