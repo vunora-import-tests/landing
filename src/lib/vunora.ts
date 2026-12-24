@@ -6,7 +6,7 @@
 const BAKED_API_URL = "https://vunora-app-732451081678.us-east4.run.app"
 const BAKED_WEBSITE_ID = "181"
 const BAKED_PUBLISHABLE_KEY = "vnr_pk_87a85949247438955070bad0b1b5dd2f8bfe4b80fac8c678"
-const BAKED_SITE_URL = null
+const BAKED_SITE_URL = "https://it-tss-kachingga.vercel.app"
 const BAKED_CONSENT = null
 export const vunoraConsentSignal = (): string | null => BAKED_CONSENT
 const VUNORA_ENV = (import.meta as { env?: Record<string, string | undefined> }).env ?? {}
@@ -2006,6 +2006,15 @@ export async function loadBlocks(
 ): Promise<string | null> {
   if (!API_URL || !WEBSITE_ID || vunoraOwnLanguage(opts.locale)) return null
   return vunoraLoaderText(vunoraBlockLoads(keys, opts.locale))
+}
+
+export async function loadPost(
+  slug: string,
+  opts: { locale?: string | undefined; type?: string } = {},
+): Promise<VunoraPost | null> {
+  if (!API_URL || !WEBSITE_ID) throw new Error('Vunora is not set up for this site')
+  const found = await vunoraReadJson<{ docs?: VunoraPost[] }>(vunoraPostBySlugUrl(slug, opts.locale, opts.type))
+  return found?.docs?.[0] ?? null
 }
 
 function vunoraBlockLoads(keys: readonly string[], locale: string | undefined): Array<[id: string, answer: Promise<unknown>]> {
