@@ -501,9 +501,11 @@ function __vunoraPaintFieldValue(collection: string, docId: string, fieldName: s
   if (__vunoraIsAttrAnchor(anchor)) return 0
   var tag = collection + ':' + docId + ':' + fieldName
   var esc = String(tag).replace(/\\/g, '\\\\').replace(/"/g, '\\"')
-  var targets: Element[] = []
+  var elAnchor = anchor ? __vunoraElementAnchor(anchor) : null
+  var isText = !!elAnchor && __vunoraTextLeafOrder(anchor) >= 0
+  var targets: Element[] = elAnchor && isText ? __vunoraShownAt(elAnchor) : []
   try {
-    var tagged = document.querySelectorAll('[data-vunora-field="' + esc + '"]')
+    var tagged = targets.length > 0 ? [] : document.querySelectorAll('[data-vunora-field="' + esc + '"]')
     for (var ti = 0; ti < tagged.length; ti++) {
       var tel = tagged[ti]
       if (tel) targets.push(tel)
@@ -511,8 +513,7 @@ function __vunoraPaintFieldValue(collection: string, docId: string, fieldName: s
   } catch (err) {
     return 0
   }
-  var elAnchor = anchor ? __vunoraElementAnchor(anchor) : null
-  if (elAnchor && __vunoraTextLeafOrder(anchor) >= 0) {
+  if (elAnchor && isText) {
     try {
       var anchored = document.querySelectorAll(__vunoraAnchorSelector(elAnchor))
       for (var ai = 0; ai < anchored.length; ai++) {
@@ -566,12 +567,91 @@ function __vunoraTextChildren(el: Element) {
   return out
 }
 
+// ── Text drawn by a shared component ──
+function __vunoraReactRecord(el: any, now: string, v16: string): any {
+  var keys = Object.keys(el)
+  for (var i = 0; i < keys.length; i++) {
+    var key = keys[i] as string
+    if (key.indexOf(now) === 0 || key.indexOf(v16) === 0) return el[key]
+  }
+  return null
+}
+
+function __vunoraHandedDown(props: any, shown: any) {
+  var given = props.children
+  if (given === null || given === undefined || given === '' || typeof given === 'boolean') return false
+  if (shown !== given && !(Array.isArray(shown) && shown.indexOf(given) >= 0)) return false
+  if (typeof given === 'object') return true
+  for (var name in props) {
+    if (name !== 'children' && props[name] === given) return false
+  }
+  return true
+}
+
+function __vunoraTextSites(cands: Array<{ anchor: string | null; elAnchor: string | null }>): { [k: string]: boolean } {
+  var sites = Object.create(null)
+  for (var i = 0; i < cands.length; i++) {
+    var c = cands[i]
+    if (c && c.elAnchor && __vunoraTextLeafOrder(c.anchor) >= 0) sites[c.elAnchor] = true
+  }
+  return sites
+}
+
+function __vunoraCallSite(el: Element, sites: { [k: string]: boolean }): string {
+  var own = el.getAttribute('data-vunora-anchor')
+  if (own && sites[own]) return ''
+  try {
+    var fiber = __vunoraReactRecord(el, '__reactFiber$', '__reactInternalInstance$')
+    if (!fiber) return ''
+    var props = __vunoraReactRecord(el, '__reactProps$', '__reactEventHandlers$') || fiber.memoizedProps
+    if (!props) return ''
+    var up = fiber.return
+    for (var i = 0; up && i < 40; i++, up = up.return) {
+      if (typeof up.type === 'string') continue
+      var seen = [up, up.alternate]
+      for (var s = 0; s < 2; s++) {
+        var call = seen[s] && seen[s].memoizedProps
+        var site = call && call['data-vunora-anchor']
+        if (typeof site === 'string' && sites[site] && __vunoraHandedDown(call, props.children)) return site
+      }
+    }
+  } catch (e) { /* a record of another shape */ }
+  return ''
+}
+
+var __vunoraShown: { at: number; by: { [k: string]: Element[] } } = { at: 0, by: {} }
+function __vunoraReadShown(sites: { [k: string]: boolean }) {
+  var by = Object.create(null)
+  if (Object.keys(sites).length === 0) {
+    __vunoraShown = { at: Date.now(), by: by }
+    return by
+  }
+  var all = document.body.getElementsByTagName('*')
+  for (var i = 0; i < all.length; i++) {
+    var el = all[i]
+    var site = el ? __vunoraCallSite(el, sites) : ''
+    if (el && site) (by[site] = by[site] || []).push(el)
+  }
+  __vunoraShown = { at: Date.now(), by: by }
+  return by
+}
+function __vunoraShownAt(elAnchor: string): Element[] {
+  for (var pass = 0; pass < 2; pass++) {
+    var live = (__vunoraShown.by[elAnchor] || []).filter(__vunoraInBody)
+    if (live.length > 0) return live
+    if (pass > 0 || Date.now() - __vunoraShown.at < 200) break
+    if (document.querySelector(__vunoraAnchorSelector(elAnchor))) break
+    __vunoraReadShown(__vunoraTextSites(__vunoraCollectFieldCandidates()))
+  }
+  return []
+}
+
 function __vunoraElementTextFields(el: Element, tag: string) {
   var out: Array<{ tag: string; value: string; order: number }> = []
-  var elAnchor = el.getAttribute('data-vunora-anchor')
+  var cands = __vunoraCollectFieldCandidates()
+  var elAnchor = __vunoraCallSite(el, __vunoraTextSites(cands)) || el.getAttribute('data-vunora-anchor')
   var seenOwn = false
   if (elAnchor) {
-    var cands = __vunoraCollectFieldCandidates()
     for (var i = 0; i < cands.length; i++) {
       var c = cands[i]
       if (!c || c.elAnchor !== elAnchor) continue
@@ -1124,15 +1204,19 @@ function __vunoraDynamicList(item: Element, selector: string) {
   return { listCount: count, listHtml: html }
 }
 
-function __vunoraHandleDynamicSelect(el: Element, selectionMode?: string) {
+function __vunoraHandleDynamicSelect(el: Element, selectionMode?: string, field?: any) {
   var item = __vunoraDynamicItem(el)
-  if (!item) return
-  var html = String(item.outerHTML || '')
-  if (!html || html.length > 100000) return
-  var selector = __vunoraDynamicSelector(item)
-  var capture: any = { renderedHtml: html, itemSelector: selector }
-  var list: any = __vunoraDynamicList(item, selector)
-  Object.keys(list).forEach(function (k) { capture[k] = list[k] })
+  var html = String((item && item.outerHTML) || '')
+  var selector = item ? __vunoraDynamicSelector(item) : ''
+  var capture: any = {}
+  if (html && html.length <= 100000 && selector.length <= 240) {
+    capture = { renderedHtml: html, itemSelector: selector }
+    var list: any = __vunoraDynamicList(item, selector)
+    Object.keys(list).forEach(function (k) { capture[k] = list[k] })
+  } else if (!selectionMode) {
+    return
+  }
+  if (field) capture.field = field
   __vunoraHandleAnchorSelect(el, capture, selectionMode)
 }
 
@@ -1252,12 +1336,37 @@ function __vunoraRunFieldMatch() {
   var matched = 0
   var anchorTagged: Element[] = []
   var placed: { [k: string]: boolean } = {}
+  var shownBy = __vunoraReadShown(__vunoraTextSites(candidates))
+  var old = document.querySelectorAll('[data-vunora-field]')
+  for (var od = 0; od < old.length; od++) {
+    var oel = old[od]
+    var held = oel ? byTag[oel.getAttribute('data-vunora-field') || ''] : null
+    var home = held && held.elAnchor && __vunoraTextLeafOrder(held.anchor) >= 0 ? shownBy[held.elAnchor] : null
+    if (!oel || !home || home.indexOf(oel) >= 0 || oel.getAttribute('data-vunora-anchor') === held.elAnchor) continue
+    oel.removeAttribute('data-vunora-field')
+  }
+  for (var pc = 0; pc < candidates.length; pc++) {
+    var pcand = candidates[pc]
+    var drawn = pcand && pcand.elAnchor && __vunoraTextLeafOrder(pcand.anchor) >= 0 ? shownBy[pcand.elAnchor] : null
+    if (!pcand || !drawn) continue
+    placed[pcand.tag] = true
+    for (var dr = 0; dr < drawn.length; dr++) {
+      var del = drawn[dr]
+      if (!del || __vunoraFieldMatchSkip(del) || __vunoraInList(anchorTagged, del)) continue
+      del.setAttribute('data-vunora-field', pcand.tag)
+      anchorTagged.push(del)
+    }
+  }
   for (var c = 0; c < candidates.length; c++) {
     var cand = candidates[c]
     if (!cand) continue
     if (cand.elAnchor && __vunoraMatchAnchored(cand, anchorTagged)) {
       matched++
       placed[cand.tag] = true
+      continue
+    }
+    if (placed[cand.tag]) {
+      matched++
       continue
     }
     if (cand.value.length < 3) continue
@@ -2032,6 +2141,31 @@ var __vunoraActiveEdit: any = null
 var __vunoraPendingEdits: any = {}
 var __vunoraTypingSent = false
 var __vunoraPendingCanvasTexts: any = {}
+
+function __vunoraSayTyping(edit: any) {
+  edit.typed = true
+  if (__vunoraTypingSent) return
+  var out = __vunoraOutbound()
+  if (!out) return
+  __vunoraTypingSent = true
+  __vunoraPost(out, 'vunora-field-typing', null)
+}
+
+function __vunoraSayToolbarChange(edit: any) {
+  if (edit.el.innerHTML !== edit.prevHtml || edit.indent !== edit.initialIndent) __vunoraSayTyping(edit)
+}
+
+function __vunoraSayTypingDone() {
+  if (!__vunoraTypingSent) return
+  if (__vunoraActiveEdit && __vunoraActiveEdit.typed) return
+  if (Object.keys(__vunoraPendingEdits).length > 0) return
+  if (Object.keys(__vunoraPendingCanvasTexts).length > 0) return
+  if (Object.keys(__vunoraPendingCanvasRichTexts).length > 0) return
+  var out = __vunoraOutbound()
+  if (!out) return
+  __vunoraTypingSent = false
+  __vunoraPost(out, 'vunora-field-typing-done', null)
+}
 var __vunoraCanvasTextLocks: Record<string, string> = {}
 var __vunoraPendingCanvasRichTexts: any = {}
 var __vunoraCanvasRichBaselines: any = {}
@@ -2230,11 +2364,11 @@ function __vunoraMountRichToolbar(edit: any) {
   function select(label: string, options: any[], value: string, onChange: any) {
     var el = document.createElement('select'); el.setAttribute('aria-label', label)
     for (var i = 0; i < options.length; i++) { var option = document.createElement('option'); option.value = options[i][0]; option.textContent = options[i][1]; el.appendChild(option) }
-    el.value = value; el.addEventListener('change', function () { onChange(el.value); edit.el.focus() }); toolbar.appendChild(el)
+    el.value = value; el.addEventListener('change', function () { onChange(el.value); __vunoraSayTyping(edit); edit.el.focus() }); toolbar.appendChild(el)
   }
   function button(label: string, text: string, onClick: any) {
     var el = document.createElement('button'); el.type = 'button'; el.setAttribute('aria-label', label); el.textContent = text
-    el.addEventListener('pointerdown', function (e) { e.preventDefault() }); el.addEventListener('click', function (e) { e.preventDefault(); onClick(); if (!toolbar.contains(document.activeElement)) edit.el.focus() }); toolbar.appendChild(el)
+    el.addEventListener('pointerdown', function (e) { e.preventDefault() }); el.addEventListener('click', function (e) { e.preventDefault(); onClick(); __vunoraSayToolbarChange(edit); if (!toolbar.contains(document.activeElement)) edit.el.focus() }); toolbar.appendChild(el)
   }
   var tag = String(edit.el.tagName || '').toLowerCase()
   var initialBlock = /^h[1-6]$/.test(tag) ? 'heading-' + tag.slice(1) : tag === 'blockquote' ? 'blockquote' : tag === 'ul' ? 'unordered-list' : tag === 'ol' ? 'ordered-list' : tag === 'pre' ? 'code-block' : 'paragraph'
@@ -2253,7 +2387,7 @@ function __vunoraMountRichToolbar(edit: any) {
     var input: any = toolbar.querySelector('[data-vunora-rich-link]')
     if (input) { input.remove(); return }
     input = document.createElement('input'); input.setAttribute('data-vunora-rich-link', '1'); input.setAttribute('aria-label', 'Link URL'); input.setAttribute('placeholder', 'https://')
-    input.addEventListener('keydown', function (e: KeyboardEvent) { if (e.key === 'Enter') { e.preventDefault(); var href = String(input.value || ''); if (href.charAt(0) === '/' || href.charAt(0) === '#' || /^(https?:|mailto:|tel:)/i.test(href)) __vunoraRichWrap(edit, 'a', href); input.remove() } })
+    input.addEventListener('keydown', function (e: KeyboardEvent) { if (e.key === 'Enter') { e.preventDefault(); var href = String(input.value || ''); if (href.charAt(0) === '/' || href.charAt(0) === '#' || /^(https?:|mailto:|tel:)/i.test(href)) __vunoraRichWrap(edit, 'a', href); __vunoraSayToolbarChange(edit); input.remove() } })
     toolbar.appendChild(input); input.focus()
   })
   toolbar.addEventListener('focusout', function () {
@@ -2297,12 +2431,14 @@ function __vunoraCancelEdit(edit: any) {
   if (edit.done) return
   if (edit.kind === 'canvas-field') {
     __vunoraFinishCanvasFieldEdit(edit, edit.prevText)
+    __vunoraSayTypingDone()
     return
   }
   if (edit.prevHtml !== undefined) edit.el.innerHTML = edit.prevHtml
   else edit.el.textContent = edit.prevText
   __vunoraTeardownEdit(edit)
   try { edit.el.blur() } catch (e) { /* noop */ }
+  __vunoraSayTypingDone()
 }
 
 function __vunoraCommitEdit(edit: any) {
@@ -2319,6 +2455,7 @@ function __vunoraCommitEdit(edit: any) {
   var value = el.textContent || ''
   if (value === edit.prevText) {
     __vunoraTeardownEdit(edit)
+    __vunoraSayTypingDone()
     return
   }
   var out = __vunoraOutbound()
@@ -2386,13 +2523,7 @@ function __vunoraStartEdit(el: HTMLElement) {
   edit.onBlur = function () {
     __vunoraCommitEdit(edit)
   }
-  edit.onInput = function () {
-    if (__vunoraTypingSent) return
-    var out = __vunoraOutbound()
-    if (!out) return
-    __vunoraTypingSent = true
-    __vunoraPost(out, 'vunora-field-typing', null)
-  }
+  edit.onInput = function () { __vunoraSayTyping(edit) }
   el.setAttribute('contenteditable', 'plaintext-only')
   var mode = ''
   try { mode = String(el.contentEditable || '').toLowerCase() } catch (e) { mode = '' }
@@ -2544,6 +2675,7 @@ function __vunoraStartCanvasTextEdit(el: HTMLElement) {
   var lockedAnchor = el.getAttribute('data-vunora-anchor') || ''
   if (lockedAnchor && Object.prototype.hasOwnProperty.call(__vunoraCanvasTextLocks, lockedAnchor)) return
   if (__vunoraCanvasLockedEl(el)) return
+  if (__vunoraElementTextFields(el, el.getAttribute('data-vunora-field') || '').length > 0) return
   if (__vunoraActiveEdit && __vunoraActiveEdit.el !== el) __vunoraCommitEdit(__vunoraActiveEdit)
   var richMeta = __vunoraRichMeta(el)
   var edit: any = {
@@ -2582,11 +2714,13 @@ function __vunoraStartCanvasTextEdit(el: HTMLElement) {
       __vunoraCommitCanvasText(edit)
     }, 0)
   }
+  edit.onInput = function () { __vunoraSayTyping(edit) }
   el.setAttribute('contenteditable', 'true')
   el.setAttribute('data-vunora-editing', '1')
   try { el.style.outline = 'none' } catch (e) { /* noop */ }
   el.addEventListener('keydown', edit.onKeydown)
   el.addEventListener('blur', edit.onBlur)
+  el.addEventListener('input', edit.onInput)
   __vunoraActiveEdit = edit
   __vunoraMountRichToolbar(edit)
   try { el.focus() } catch (e) { /* noop */ }
@@ -2609,31 +2743,47 @@ function __vunoraCaretAt(x: number, y: number) {
   return null
 }
 
+function __vunoraShowsOnly(el: Element, field: { tag: string; value: string }) {
+  var filled = 0
+  var emptied = !__vunoraNorm(field.value)
+  var nodes = __vunoraTextChildren(el)
+  for (var i = 0; i < nodes.length; i++) {
+    if (__vunoraNorm(nodes[i].nodeValue || '')) filled++
+    else if (nodes[i].__vunoraFieldTag === field.tag) emptied = true
+  }
+  if (filled === 0 || (filled === 1 && !emptied)) return true
+  var shown = __vunoraNorm(el.textContent || '')
+  var said = [field.value].concat(__vunoraEarlierWords[field.tag] || [])
+  for (var s = 0; s < said.length; s++) if (__vunoraNorm(said[s]) === shown) return true
+  return false
+}
+
 function __vunoraCanvasFieldTarget(tgt: any, caret: any) {
   var textNode: any = caret && caret.node && caret.node.nodeType === 3 ? caret.node : null
   var el: any = textNode ? textNode.parentElement : (tgt && tgt.closest ? tgt.closest('[data-vunora-anchor],[data-vunora-field]') : null)
   if (!el || !el.getAttribute || !__vunoraInBody(el)) return null
   if (__vunoraCanvasLockedEl(el)) return null
+  var callSite = __vunoraCallSite(el, __vunoraTextSites(__vunoraCollectFieldCandidates()))
   var fields = __vunoraElementTextFields(el, '')
-  var ownTag = el.getAttribute('data-vunora-field') || ''
-  if (fields.length === 0 && ownTag) fields = __vunoraElementTextFields(el, ownTag)
+  var byWords = fields.length === 0 ? el.getAttribute('data-vunora-field') || '' : ''
+  if (byWords) fields = __vunoraElementTextFields(el, byWords)
   if (fields.length === 0) return null
   var tag = ''
   var mode = 'whole'
   var onlyField = fields[0]
-  if (fields.length === 1 && onlyField && (!el.children || el.children.length === 0)) {
+  if (fields.length === 1 && onlyField && (!el.children || el.children.length === 0) && __vunoraShowsOnly(el, onlyField)) {
     tag = onlyField.tag
   } else {
     if (!textNode) return null
-    __vunoraClaimTextNodes(el, '')
+    __vunoraClaimTextNodes(el, byWords)
     tag = textNode.__vunoraFieldTag || ''
     mode = 'run'
   }
   var info = __vunoraParseFieldTag(tag)
   if (!info || info.collection === 'posts') return null
-  var anchor = el.getAttribute('data-vunora-anchor') || ''
+  var anchor = el.getAttribute('data-vunora-anchor') || callSite
   if (!anchor || anchor.length > __VUNORA_CANVAS_MAX_ANCHOR) return null
-  return { el: el, node: textNode, mode: mode, tag: tag, fieldName: info.fieldName, collection: info.collection, docId: info.docId, anchor: anchor }
+  return { el: el, node: textNode, mode: mode, tag: tag, fieldName: info.fieldName, collection: info.collection, docId: info.docId, anchor: anchor, callSite: callSite }
 }
 
 function __vunoraStartCanvasFieldEdit(target: any, caret: any) {
@@ -2660,6 +2810,7 @@ function __vunoraStartCanvasFieldEdit(target: any, caret: any) {
     collection: target.collection,
     docId: target.docId,
     anchor: target.anchor,
+    callSite: target.callSite,
     prevText: editEl.textContent || '',
     done: false,
     onKeydown: null,
@@ -2680,6 +2831,7 @@ function __vunoraStartCanvasFieldEdit(target: any, caret: any) {
   edit.onBlur = function () {
     setTimeout(function () { if (!edit.done) __vunoraCommitCanvasFieldText(edit) }, 0)
   }
+  edit.onInput = function () { __vunoraSayTyping(edit) }
   editEl.setAttribute('contenteditable', 'plaintext-only')
   var mode = ''
   try { mode = String(editEl.contentEditable || '').toLowerCase() } catch (e) { mode = '' }
@@ -2687,6 +2839,7 @@ function __vunoraStartCanvasFieldEdit(target: any, caret: any) {
   editEl.setAttribute('data-vunora-editing', '1')
   editEl.addEventListener('keydown', edit.onKeydown)
   editEl.addEventListener('blur', edit.onBlur)
+  editEl.addEventListener('input', edit.onInput)
   __vunoraActiveEdit = edit
   try { editEl.focus() } catch (e) { /* noop */ }
   try {
@@ -2720,11 +2873,13 @@ function __vunoraCommitCanvasFieldText(edit: any) {
   var value = edit.el.textContent || ''
   if (value === edit.prevText) {
     __vunoraFinishCanvasFieldEdit(edit, value)
+    __vunoraSayTypingDone()
     return
   }
   var out = __vunoraOutbound()
-  if (!out || !value.replace(/s+/g, '') || value.length > 20000) {
+  if (!out || !value.replace(/\s+/g, '') || value.length > 20000) {
     __vunoraFinishCanvasFieldEdit(edit, edit.prevText)
+    __vunoraSayTypingDone()
     return
   }
   var host = edit.host
@@ -2739,14 +2894,16 @@ function __vunoraCommitCanvasFieldText(edit: any) {
       else host.textContent = prevText
     },
   }
-  __vunoraPost(out, 'vunora-canvas-text', {
+  var said: any = {
     anchor: edit.anchor,
     value: value,
     prevValue: prevText,
     fieldName: edit.fieldName,
     collection: edit.collection,
     docId: edit.docId,
-  })
+  }
+  if (edit.callSite) said.callSite = edit.callSite
+  __vunoraPost(out, 'vunora-canvas-text', said)
 }
 
 // ── Snapshot handshake ──
@@ -3075,19 +3232,28 @@ function initVunoraClickToEdit() {
       if (tgt.closest('[data-vunora-editing="1"]')) return
       var canvasEl = tgt.closest('[data-vunora-anchor]')
       if (!canvasEl) {
+        var unmarkedField = tgt.closest('[data-vunora-field]')
+        if (unmarkedField) {
+          e.preventDefault()
+          e.stopPropagation()
+          __vunoraHandleFieldFocus(unmarkedField)
+          return
+        }
         __vunoraInertActivation(e, tgt)
         return
       }
       e.preventDefault()
       e.stopPropagation()
       var selectionMode = e.shiftKey ? 'range' : (e.metaKey || e.ctrlKey ? 'toggle' : 'replace')
-      __vunoraHandleDynamicSelect(canvasEl, selectionMode)
+      var fieldCaret = __vunoraCaretAt(e.clientX, e.clientY)
+      var fieldTarget: any = __vunoraCanvasFieldTarget(tgt, fieldCaret)
+      var fieldEl = fieldTarget ? null : tgt.closest('[data-vunora-field]')
+      var picked: any = fieldTarget || (fieldEl ? __vunoraParseFieldTag(fieldEl.getAttribute('data-vunora-field')) : null)
+      __vunoraHandleDynamicSelect(canvasEl, selectionMode, picked && {
+        collection: picked.collection, docId: String(picked.docId), fieldName: picked.fieldName,
+      })
       __vunoraApplyCanvasSelection(canvasEl.getAttribute('data-vunora-anchor') || null)
-      if (selectionMode === 'replace') {
-        var fieldCaret = __vunoraCaretAt(e.clientX, e.clientY)
-        var fieldTarget = __vunoraCanvasFieldTarget(tgt, fieldCaret)
-        if (fieldTarget) __vunoraStartCanvasFieldEdit(fieldTarget, fieldCaret)
-      }
+      if (selectionMode === 'replace' && fieldTarget) __vunoraStartCanvasFieldEdit(fieldTarget, fieldCaret)
       return
     }
     if (overlayMode === 'mapping' || overlayMode === 'dynamic') {
@@ -3499,6 +3665,7 @@ function initVunoraClickToEdit() {
         __vunoraFlashState(textEl, 'data-vunora-error')
       }
       __vunoraSchedulePageText()
+      __vunoraSayTypingDone()
       return
     }
     if (data.type === 'vunora-canvas-rich-text-result') {
@@ -3518,6 +3685,7 @@ function initVunoraClickToEdit() {
         __vunoraFlashState(richTextEl, 'data-vunora-error')
       }
       __vunoraSchedulePageText()
+      __vunoraSayTypingDone()
       return
     }
     if (data.type !== 'vunora-field-edit-result') return

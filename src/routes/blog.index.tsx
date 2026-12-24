@@ -3,6 +3,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { fetchTerms, vunoraLoadPosts, type VunoraPost, type VunoraTerm } from "../lib/vunora"
 import styles from "./VunoraBlog.module.css"
+import { fetchPage, useFields, useVunoraEditScope } from "../lib/vunora"
 
 const BLOG_PATH = "/blog"
 const BLOG_TITLE = "Blog"
@@ -87,13 +88,16 @@ export const Route = createFileRoute("/blog/")({
 })
 
 function VunoraBlogListPage() {
+  const { data: cmsPage } = fetchPage("blog")
+  const f = useFields(cmsPage)
+  useVunoraEditScope(cmsPage, "src/routes/blog.index.tsx")
   const { page, picked } = readQuery((Route.useLoaderDeps() as unknown as { query: Query }).query)
   const { posts, terms, hasOlder } = JSON.parse(Route.useLoaderData() as unknown as string) as ListData
   return (
     <>
       <div className={styles['vunoraBlog']}>
         <div className={"mx-auto max-w-6xl px-5"}>
-          <h1 className={"mt-3 font-display text-5xl font-extrabold leading-[1.05] sm:text-6xl"}>{BLOG_TITLE}</h1>
+          <h1 className={"mt-3 font-display text-5xl font-extrabold leading-[1.05] sm:text-6xl"}>{f.heading_1 ?? BLOG_TITLE}</h1>
           {FILTERS.map((f, i) =>
             terms[i] && terms[i].length > 0 ? (
               <nav key={f.param} aria-label={f.label}>
@@ -112,9 +116,9 @@ function VunoraBlogListPage() {
             ) : null,
           )}
           {posts === null ? (
-            <p>Posts are not available right now. Please try again in a few minutes.</p>
+            <p>{f.para_1 ?? 'Posts are not available right now. Please try again in a few minutes.'}</p>
           ) : posts.length === 0 ? (
-            <p>No posts yet.</p>
+            <p>{f.para_2 ?? 'No posts yet.'}</p>
           ) : (
             <ul>
               {posts.map((post) => (
@@ -131,9 +135,9 @@ function VunoraBlogListPage() {
             </ul>
           )}
           {page > 1 || hasOlder ? (
-            <nav aria-label="Pages">
-              {page > 1 ? <a href={listHref(picked, page - 1)}>Newer posts</a> : null}
-              {hasOlder ? <a href={listHref(picked, page + 1)}>Older posts</a> : null}
+            <nav aria-label={f.nav_aria_label_1 ?? 'Pages'}>
+              {page > 1 ? <a href={listHref(picked, page - 1)}>{f.link_label_3 ?? 'Newer posts'}</a> : null}
+              {hasOlder ? <a href={listHref(picked, page + 1)}>{f.link_label_1 ?? 'Older posts'}</a> : null}
             </nav>
           ) : null}
         </div>

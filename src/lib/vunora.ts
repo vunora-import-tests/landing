@@ -468,6 +468,8 @@ type FieldProxy = {
   heading_1?: string
   link_label_1?: string
   link_label_2?: string
+  link_label_3?: string
+  nav_aria_label_1?: string
   para_1?: string
   para_10?: string
   para_2?: string
@@ -488,6 +490,7 @@ type FieldProxy = {
   text_3?: string
   text_4?: string
   text_5?: string
+  text_6?: string
 }
 
 export type VunoraGlobal = {
