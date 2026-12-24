@@ -1,0 +1,68 @@
+/* Added by Vunora: your blog styles. Scoped to the blog's two pages. You can edit this file. */
+.vunoraBlog {
+  padding: 2rem 0 3rem;
+  line-height: 1.6;
+}
+.vunoraBlog p {
+  margin: 0 0 1rem;
+}
+.vunoraBlog a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.vunoraBlog article h2 a {
+  text-decoration: none;
+}
+.vunoraBlog article h2 a:hover {
+  text-decoration: underline;
+}
+.vunoraBlog ul {
+  display: block;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.5rem;
+}
+.vunoraBlog li {
+  margin: 0 0 1.25rem;
+}
+.vunoraBlog nav {
+  margin: 0 0 1.5rem;
+}
+.vunoraBlog nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+}
+.vunoraBlog nav li {
+  margin: 0;
+}
+.vunoraBlog nav p {
+  font-weight: 600;
+  margin: 0 0 0.25rem;
+}
+.vunoraBlog nav[aria-label='Pages'] {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 2rem 0 0;
+}
+.vunoraBlog [aria-current='page'] {
+  font-weight: 600;
+  text-decoration: none;
+}
+.vunoraBlog time {
+  display: block;
+  opacity: 0.75;
+  font-size: 0.875em;
+}
+.vunoraBlog img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 0 1.5rem;
+}
+.vunoraBlog article {
+  margin: 0 0 2rem;
+}

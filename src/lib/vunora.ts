@@ -6,7 +6,7 @@
 const BAKED_API_URL = "https://vunora-app-732451081678.us-east4.run.app"
 const BAKED_WEBSITE_ID = "181"
 const BAKED_PUBLISHABLE_KEY = "vnr_pk_87a85949247438955070bad0b1b5dd2f8bfe4b80fac8c678"
-const BAKED_SITE_URL = null
+const BAKED_SITE_URL = "https://it-tss-kachingga.vercel.app"
 const BAKED_CONSENT = null
 export const vunoraConsentSignal = (): string | null => BAKED_CONSENT
 const VUNORA_ENV = (import.meta as { env?: Record<string, string | undefined> }).env ?? {}
@@ -455,7 +455,6 @@ type FieldProxy = {
   browserframe_alt_2?: string
   button_label_1?: string
   button_label_2?: string
-  button_label_3?: string
   feature_n_1?: string
   feature_n_2?: string
   feature_n_3?: string
@@ -470,6 +469,7 @@ type FieldProxy = {
   link_label_1?: string
   link_label_2?: string
   link_label_3?: string
+  nav_aria_label_1?: string
   para_1?: string
   para_10?: string
   para_2?: string
@@ -490,6 +490,7 @@ type FieldProxy = {
   text_3?: string
   text_4?: string
   text_5?: string
+  text_6?: string
 }
 
 export type VunoraGlobal = {
