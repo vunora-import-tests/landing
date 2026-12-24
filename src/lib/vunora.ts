@@ -455,6 +455,7 @@ type FieldProxy = {
   browserframe_alt_2?: string
   button_label_1?: string
   button_label_2?: string
+  button_label_3?: string
   feature_n_1?: string
   feature_n_2?: string
   feature_n_3?: string
@@ -468,6 +469,7 @@ type FieldProxy = {
   heading_1?: string
   link_label_1?: string
   link_label_2?: string
+  link_label_3?: string
   para_1?: string
   para_10?: string
   para_2?: string
@@ -2006,6 +2008,15 @@ export async function loadBlocks(
 ): Promise<string | null> {
   if (!API_URL || !WEBSITE_ID || vunoraOwnLanguage(opts.locale)) return null
   return vunoraLoaderText(vunoraBlockLoads(keys, opts.locale))
+}
+
+export async function loadPost(
+  slug: string,
+  opts: { locale?: string | undefined; type?: string } = {},
+): Promise<VunoraPost | null> {
+  if (!API_URL || !WEBSITE_ID) throw new Error('Vunora is not set up for this site')
+  const found = await vunoraReadJson<{ docs?: VunoraPost[] }>(vunoraPostBySlugUrl(slug, opts.locale, opts.type))
+  return found?.docs?.[0] ?? null
 }
 
 function vunoraBlockLoads(keys: readonly string[], locale: string | undefined): Array<[id: string, answer: Promise<unknown>]> {
